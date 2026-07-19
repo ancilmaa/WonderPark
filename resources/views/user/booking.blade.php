@@ -30,6 +30,12 @@
 
 @push('head')
     <style>
+        @media (max-width: 768px) {
+    #bookingForm > .booking-submit-btn {
+        width: 100%;
+        margin-top: 24px;
+    }
+}
         /* loading state for the booking submit button */
         .booking-submit-btn.is-loading {
             opacity: .75;
@@ -106,6 +112,7 @@
                 <input type="hidden" name="visit_date" id="visitDateInput" required>
                 <input type="hidden" name="visit_time" id="visitTimeInput" required>
                 <button type="submit" class="u-btn booking-submit-btn" id="bookingSubmitBtn">+ Booking</button>
+                 <span id="bookingBtnAnchor" style="display:none;"></span>
             </div>
 
             {{-- ================= RIGHT: experience + paginated packages ================= --}}
@@ -203,6 +210,27 @@
 @endsection
 
 @push('scripts')
+<script>
+(function () {
+    var btn    = document.getElementById('bookingSubmitBtn');
+    var anchor = document.getElementById('bookingBtnAnchor');
+    var form   = document.getElementById('bookingForm');
+    if (!btn || !anchor || !form) return;
+
+    var mq = window.matchMedia('(max-width: 768px)');
+
+    function placeButton(isMobile) {
+        if (isMobile) {
+            form.appendChild(btn); // ilipat sa pinakadulo ng form
+        } else {
+            anchor.parentNode.insertBefore(btn, anchor); // ibalik sa dati
+        }
+    }
+
+    placeButton(mq.matches);
+    mq.addEventListener('change', function (e) { placeButton(e.matches); });
+})();
+</script>
 <script>
 (function () {
     var summaryEl = document.getElementById('pkgSummary');

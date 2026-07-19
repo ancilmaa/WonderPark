@@ -34,7 +34,7 @@ class AuthController extends Controller
     ]);
 
     return $user->role === 'customer'
-        ? redirect('/app/dashboard')
+        ? redirect('/app/booking')
         : redirect('/home');
 }
     return back()->with('error', 'Invalid username or password.');
@@ -102,12 +102,12 @@ class AuthController extends Controller
     session()->regenerate();
 
     session([
-        'user_id'  => $userId,
-        'fullname' => $fullname,
-        'email'    => $email,
-        'role'     => 'customer',
-    ]);
+    'user_id'  => $userId,
+    'fullname' => $fullname,
+    'email'    => $email,
+    'role'     => 'customer',
+]);
 
-    return redirect('/app/dashboard');
+return redirect('/app/booking');
 }
 }
