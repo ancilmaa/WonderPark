@@ -2,7 +2,10 @@
     resources/views/partials/bottomnav.blade.php
     Bottom tab bar on mobile, left sidebar on desktop.
 
-    Tab order: Booking -> Waiver -> My Bookings -> Account (last).
+    Tab order: Booking -> My Bookings -> Account (last).
+    Waiver is not a nav item — it's a mandatory gate shown right after
+    login/register (see WaiverController@show), before the dashboard
+    chrome loads.
 --}}
 <nav class="bottomnav">
     <div class="nav-brand" aria-hidden="true">
@@ -17,14 +20,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M3 11h18"></path></svg>
         </span>
         Booking
-    </a>
-
-    <a href="{{ route('user.waiver') }}"
-       class="bn-item {{ request()->routeIs('user.waiver*') ? 'active' : '' }}">
-        <span class="ic3">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path></svg>
-        </span>
-        Waiver
     </a>
 
     <a href="{{ route('user.bookings') }}"
@@ -45,7 +40,6 @@
 
     <div class="nav-spacer only-desktop" aria-hidden="true"></div>
 
-    @php($u = $user ?? auth()->user())
     <div class="nav-foot only-desktop">
         <div class="nav-foot-user">
             <span class="nav-foot-avatar" style="--u-avatar-a:{{ $u->avatar_color ?? '#FF5C85' }};--u-avatar-b:{{ $u->avatar_color_2 ?? '#B82850' }};">

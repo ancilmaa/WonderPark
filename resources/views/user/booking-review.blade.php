@@ -30,7 +30,7 @@
         <span class="tag {{ $booking['status_class'] }}">{{ $booking['status_label'] }}</span>
     </div>
 
-    <form method="POST" action="{{ route('user.bookings.payment', $booking['id']) }}">
+    <form method="POST" action="{{ route('user.bookings.payment', $booking['id']) }}" enctype="multipart/form-data" id="paymentForm">
         @csrf
 
         {{-- Payment method selection --}}
@@ -47,7 +47,7 @@
                     <span>Scan with any GCash, Maya, or bank app</span>
                 </div>
                 <div class="price">
-                    <input type="radio" name="payment_method" value="qrph" checked onchange="togglePaymentPanels(this.value)" style="width:18px;height:18px;">
+                    <input type="radio" name="payment_method" value="qrph" onchange="togglePaymentPanels(this.value)" style="width:18px;height:18px;">
                 </div>
             </label>
 
@@ -64,7 +64,7 @@
         </div>
 
         {{-- QR Ph instructions --}}
-        <div id="qrphPanel" class="u-card" style="margin-top:14px;">
+        <div id="qrphPanel" class="u-card" style="margin-top:14px;display:none;">
             <h4>Scan to pay</h4>
             <p>Open your GCash, Maya, or your bank's app, then scan this QR Ph code.</p>
 
@@ -73,18 +73,24 @@
             </div>
 
             <p style="font-size:11.5px;color:var(--muted);margin-top:8px;">
-                After paying, tap "I've Sent Payment" below. We'll verify and confirm your booking shortly.
+                After paying, upload a screenshot or photo of your payment receipt below, then tap "Send Receipt". We'll verify and confirm your booking shortly.
             </p>
+
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+                <label for="receiptInput" style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;">Payment receipt</label>
+                <input type="file" name="receipt" id="receiptInput" accept="image/*">
+                <span id="receiptFileName" style="font-size:11.5px;color:var(--muted);"></span>
+            </div>
         </div>
 
         {{-- Cash instructions --}}
         <div id="cashPanel" class="u-card" style="margin-top:14px;display:none;">
             <h4>Pay at the counter</h4>
-            <p>Please settle payment upon arrival at REKS Amusement Com Inc. &mdash; Lipa Branch. Your slot will remain reserved as <b>"Pending payment"</b> until then.</p>
+            <p>Please settle payment upon arrival at WonderPark Amusement Com Inc. &mdash; Lipa Branch. Your slot will remain reserved as <b>"Pending payment"</b> until then.</p>
         </div>
 
-        <button type="submit" class="u-btn" style="margin-top:18px;width:100%;">
-            <span id="submitLabel">I've Sent Payment</span>
+        <button type="submit" class="u-btn" id="paymentSubmitBtn" style="margin-top:18px;width:100%;" disabled>
+            <span id="submitLabel">Select a payment method</span>
         </button>
     </form>
 
@@ -94,23 +100,64 @@
 
 @endsection
 
+@push('styles')
+<style>
+    #paymentSubmitBtn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        filter: grayscale(60%);
+        pointer-events: none;
+    }
+</style>
+@endpush
+
 @push('scripts')
 <script>
     function togglePaymentPanels(method) {
         document.getElementById('qrphPanel').style.display = method === 'qrph' ? 'block' : 'none';
         document.getElementById('cashPanel').style.display = method === 'cash' ? 'block' : 'none';
-        document.getElementById('submitLabel').textContent = method === 'qrph' ? "I've Sent Payment" : "Confirm Cash Payment";
 
         document.querySelectorAll('.payment-option').forEach(function (el) {
             const isSelected = el.dataset.method === method;
             el.style.borderColor = isSelected ? 'currentColor' : '';
             el.style.boxShadow = isSelected ? '0 0 0 1px currentColor' : 'none';
         });
+
+        updateSubmitState(method);
+    }
+
+    function updateSubmitState(method) {
+        const btn = document.getElementById('paymentSubmitBtn');
+        const label = document.getElementById('submitLabel');
+        const receiptInput = document.getElementById('receiptInput');
+
+        if (method === 'cash') {
+            label.textContent = 'Confirm Cash Payment';
+            btn.disabled = false;
+        } else if (method === 'qrph') {
+            label.textContent = 'Send Receipt';
+            btn.disabled = !(receiptInput && receiptInput.files && receiptInput.files.length > 0);
+        } else {
+            label.textContent = 'Select a payment method';
+            btn.disabled = true;
+        }
     }
 
     document.addEventListener('DOMContentLoaded', function () {
         const checked = document.querySelector('input[name="payment_method"]:checked');
-        if (checked) togglePaymentPanels(checked.value);
+        if (checked) {
+            togglePaymentPanels(checked.value);
+        } else {
+            updateSubmitState(null);
+        }
+
+        const receiptInput = document.getElementById('receiptInput');
+        receiptInput?.addEventListener('change', function () {
+            const nameEl = document.getElementById('receiptFileName');
+            nameEl.textContent = this.files && this.files.length ? this.files[0].name : '';
+            const checkedNow = document.querySelector('input[name="payment_method"]:checked');
+            updateSubmitState(checkedNow ? checkedNow.value : null);
+        });
     });
 </script>
 @endpush

@@ -9,7 +9,7 @@ class Booking extends Model
     protected $fillable = [
         'user_id', 'service', 'tier', 'price', 'visit_date', 'visit_time', 'payment_method',
         'customer_id', 'customer_name', 'customer_contact', 'pax', 'reservation_date', 'reservation_time',
-        'package', 'notes', 'status',
+        'package', 'notes', 'status', 'payment_method', 'receipt_path',
     ];
 
     protected $casts = [

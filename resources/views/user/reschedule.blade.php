@@ -66,12 +66,23 @@
         <input type="hidden" name="visit_time" id="visitTimeInput" required>
         <input type="hidden" id="packageInput" value="{{ $booking->package }}">
 
-        <button type="submit" class="u-btn" style="margin-top:14px;">Save New Date &amp; Time</button>
+        <button type="submit" class="u-btn" id="saveRescheduleBtn" style="margin-top:14px;" disabled>Save New Date &amp; Time</button>
     </form>
 
     <a href="{{ route('user.bookings') }}" class="u-btn ghost" style="margin-top:10px;">Cancel</a>
 
 @endsection
+
+@push('styles')
+<style>
+    #saveRescheduleBtn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        filter: grayscale(60%);
+        pointer-events: none;
+    }
+</style>
+@endpush
 
 @push('scripts')
 <script>
@@ -95,6 +106,7 @@
     var visitDateInput = document.getElementById('visitDateInput');
     var visitTimeInput = document.getElementById('visitTimeInput');
     var packageInput = document.getElementById('packageInput');
+    var saveBtn   = document.getElementById('saveRescheduleBtn');
 
     // Visit duration (in hours) per package code. null = all-day pass
     // (no fixed duration — just needs a lead time before closing).
@@ -147,6 +159,11 @@
         return h12 + ':' + pad(minute) + ' ' + period;
     }
 
+    function updateSaveButtonState() {
+        var ready = !!(visitDateInput.value && visitTimeInput.value);
+        saveBtn.disabled = !ready;
+    }
+
     function renderCalendar() {
         monthLbl.textContent = MONTHS[state.viewMonth.getMonth()] + ' ' + state.viewMonth.getFullYear();
         daysEl.innerHTML = '';
@@ -195,6 +212,7 @@
         visitTimeInput.value = '';
         bar.classList.add('empty');
         label.textContent = 'No date & time selected yet';
+        updateSaveButtonState();
         renderCalendar();
         renderSlots();
     }
@@ -276,6 +294,7 @@
         label.innerHTML = 'Selected: <b>' + DAYS_SHORT[state.selectedDate.getDay()] + ', ' +
             MONTHS[state.selectedDate.getMonth()] + ' ' + d + ', ' + y + '</b> · <b>' + timeLabel + '</b>';
         bar.classList.remove('empty');
+        updateSaveButtonState();
     }
 
     document.getElementById('calPrev').addEventListener('click', function () {
@@ -298,6 +317,7 @@
         });
     });
 
+    updateSaveButtonState();
     renderCalendar();
     renderSlots();
 })();

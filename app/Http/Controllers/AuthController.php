@@ -33,9 +33,15 @@ class AuthController extends Controller
         'role' => $user->role,
     ]);
 
-    return $user->role === 'customer'
-        ? redirect('/app/booking')
-        : redirect('/home');
+      if ($user->role === 'customer') {
+        return redirect('/app/waiver');
+    }
+
+    if ($user->role === 'cashier') {
+        return redirect('/home');
+    }
+
+    return redirect('/ml-forecast');
 }
     return back()->with('error', 'Invalid username or password.');
 }
@@ -108,6 +114,6 @@ class AuthController extends Controller
     'role'     => 'customer',
 ]);
 
-return redirect('/app/booking');
+return redirect('/app/waiver');
 }
 }

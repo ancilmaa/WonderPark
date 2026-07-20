@@ -5,14 +5,19 @@
     Controller: App\Http\Controllers\User\BookingController@create / store
 
     Expects from the controller:
-      $packages -> array keyed by package code, each ['name','desc','price']
+      $packages -> array keyed by service, then by package code, each
+        ['name','desc','image','badge','category','tiers'] — already
+        sorted ascending by starting price (lowest tier first) via
+        BookingController::sortedPackages().
+      $packageCategories -> ['solo' => 'Solo', 'bundle' => 'Bundle', 'packages' => 'Packages']
 
     Layout: two-column 50/50 split.
       - LEFT  column: a big, always-visible (no popup) calendar + time slots,
         so the visit date/time being booked is clearly visible at all times.
       - RIGHT column: "Choose your experience" service switch + package
-        cards, paginated (prev/next + page numbers) so the column never
-        turns into one long scroll.
+        cards, filterable by category (Solo / Bundle / Packages) instead
+        of paginated — packages are already price-sorted ascending, so
+        the cheapest option in the active filter always shows first.
 
     Date & time are picked straight from the inline calendar (built client
     side in JS, always reflects the real current date/month). Visit duration
@@ -28,7 +33,7 @@
 @section('page-subtitle', 'Pick a date and package')
 @section('body-class', 'page-uniform')
 
-@push('head')
+@push('styles')
     <style>
         @media (max-width: 768px) {
     #bookingForm > .booking-submit-btn {
@@ -60,6 +65,282 @@
             to {
                 transform: rotate(360deg);
             }
+        }
+
+        /* ---------- overall page rhythm ---------- */
+       .booking-split {
+    gap: 32px !important;
+    align-items: flex-start; /* bago — para di na mag stretch */
+}
+.booking-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+}
+.booking-modal-overlay.active {
+    display: flex;
+}
+.booking-modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px 26px;
+    width: 90%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    animation: bookingModalPop .18s ease;
+}
+@keyframes bookingModalPop {
+    from { transform: scale(.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+.booking-modal-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--pink-pale, #ffe6ee);
+    color: var(--pink-deep, #b82850);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.booking-modal h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #1a1523;
+}
+.booking-modal-sub {
+    font-size: .85rem;
+    color: #635c72;
+    margin-bottom: 18px;
+}
+.booking-modal-summary {
+    background: #f8f6f9;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+.booking-modal-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: .82rem;
+    padding: 5px 0;
+}
+.booking-modal-row span {
+    color: #9c94ab;
+}
+.booking-modal-row b {
+    color: #1a1523;
+    text-align: right;
+}
+.booking-modal-actions {
+    display: flex;
+    gap: 10px;
+}
+.booking-modal-actions button {
+    flex: 1;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: .86rem;
+    border: none;
+    cursor: pointer;
+}
+.btn-cancel {
+    background: #f1eef2;
+    color: #635c72;
+}
+.btn-cancel:hover {
+    background: #e5e0e8;
+}
+.btn-confirm {
+    background: var(--pink-deep, #b82850);
+    color: #fff;
+}
+.btn-confirm:hover {
+    background: var(--pink-dark, #d63e63);
+}
+.booking-col-cal {
+    position: sticky;
+    top: 24px;
+    align-self: flex-start;
+    height: fit-content;
+}
+
+/* pagination controls */
+.promo-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-top: 4px;
+}
+.promo-pagination[hidden] { display: none; }
+.promo-pagination button {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border, #eee);
+    background: #fff;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s var(--ease), color .15s var(--ease);
+}
+.promo-pagination button:hover:not(:disabled) {
+    background: var(--pink-deep);
+    color: #fff;
+    border-color: var(--pink-deep);
+}
+.promo-pagination button:disabled { opacity: .35; cursor: not-allowed; }
+.promo-pagination .promo-page-info {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 46px;
+    text-align: center;
+}
+        .booking-col-pkg {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .service-packages {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .service-packages[hidden] { display: none; }
+
+        /* ---------- category filter tabs (All / Solo / Bundle / Packages) ---------- */
+        /* ---------- category filter tabs (All / Solo / Bundle / Packages) ---------- */
+.cat-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 5px;
+    background: var(--bg);
+    border: 1px solid var(--line, #eee);
+    border-radius: 14px;
+}
+.cat-filter button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    background: #fd81d8ee;
+    color: var(--ink-deep);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    cursor: pointer;
+    transition: background .15s var(--ease), color .15s var(--ease),
+                box-shadow .15s var(--ease), transform .1s var(--ease),
+                border-color .15s var(--ease);
+}
+.cat-filter button svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    opacity: .7;
+    transition: opacity .15s var(--ease);
+}
+.cat-filter button .cat-count {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    background: var(--bg);
+    border-radius: 999px;
+    padding: 1px 6px;
+    line-height: 1.4;
+}
+.cat-filter button:hover {
+    background: var(--pink-pale, #ffe6ee);
+    color: var(--pink-dark);
+    border-color: var(--pink-deep);
+    box-shadow: var(--shadow-card);
+    transform: translateY(-1px);
+}
+.cat-filter button:hover svg { opacity: 1; }
+.cat-filter button:hover .cat-count {
+    background: #fff;
+    color: var(--pink-dark);
+}
+.cat-filter button.active {
+    background: var(--pink-deep);
+    color: #fff;
+    border-color: var(--red-deep);
+    box-shadow: 0 6px 16px -8px rgba(184,40,80,.55);
+    transform: translateY(-1px);
+}
+.cat-filter button.active svg { opacity: 1; }
+.cat-filter button.active .cat-count {
+    background: rgba(255,255,255,.22);
+    color: #fff;
+}
+
+[data-theme="dark"] .cat-filter {
+    background: var(--d-surface-soft);
+    border-color: var(--d-border);
+}
+[data-theme="dark"] .cat-filter button {
+    background: var(--d-surface);
+    color: var(--d-text-soft);
+    border-color: transparent;
+}
+[data-theme="dark"] .cat-filter button .cat-count {
+    background: var(--d-surface-soft);
+    color: var(--d-muted);
+}
+[data-theme="dark"] .cat-filter button:hover {
+    background: rgba(184,40,80,.16);
+    color: #fff;
+    border-color: var(--pink-deep);
+}
+[data-theme="dark"] .cat-filter button:hover .cat-count {
+    background: rgba(255,255,255,.14);
+    color: #fff;
+}
+[data-theme="dark"] .cat-filter button.active {
+    background: var(--pink-deep);
+    color: #fff;
+}
+
+        .promo-empty-filter {
+            font-size: 12.5px;
+            color: var(--muted);
+            text-align: center;
+            padding: 28px 0;
+            margin: 0;
+        }
+
+        /* give the promo grid + pkgSummary/service-switch breathing room
+           without relying on scattered margin-top values */
+        #pkgSummary { margin: 0; }
+        #serviceSwitch { margin: 0; }
+        .promo-grid { margin: 0 !important; }
+
+        /* calendar column: consistent gap instead of ad hoc margins on
+           the summary bar / hidden inputs / submit button */
+        #calSelectedBar { margin: 0; }
+        #bookingSubmitBtn { margin: 0; }
+
+        @media (max-width: 768px) {
+            .booking-split { gap: 28px !important; }
         }
     </style>
 @endpush
@@ -115,7 +396,7 @@
                  <span id="bookingBtnAnchor" style="display:none;"></span>
             </div>
 
-            {{-- ================= RIGHT: experience + paginated packages ================= --}}
+            {{-- ================= RIGHT: experience + filterable packages ================= --}}
             <div class="booking-col booking-col-pkg">
                 <div class="service-switch" id="serviceSwitch">
                     @foreach ($services as $svcCode => $svc)
@@ -137,10 +418,38 @@
                 <input type="hidden" name="tier" id="tierInput" required>
 
                 @foreach ($packages as $svcCode => $servicePackages)
+                @php
+                    $categoriesInService = collect($servicePackages)->pluck('category')->unique()->values()->all();
+                @endphp
                 <div class="promo-panel service-packages" data-service-group="{{ $svcCode }}" {{ $loop->first ? '' : 'hidden' }}>
+
+                    @if (count($categoriesInService) > 1)
+                        @php
+                            $catIcons = [
+                                'all' => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>',
+                                'solo' => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"></path></svg>',
+                                'bundle' => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3.2"></circle><circle cx="16" cy="9" r="3.2"></circle><path d="M2.5 20c0-3.4 2.7-6 5.5-6s5.5 2.6 5.5 6M10.5 20c0-3.4 2.7-6 5.5-6s5.5 2.6 5.5 6"></path></svg>',
+                                'packages' => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8L12 3 3 8l9 5 9-5z"></path><path d="M3 8v8l9 5 9-5V8"></path><path d="M12 13v8"></path></svg>',];
+                                 @endphp
+                        <div class="cat-filter" data-cat-filter>
+                            <button type="button" class="active" data-cat="all">
+                                {!! $catIcons['all'] !!}
+                                All
+                                <span class="cat-count">{{ count($servicePackages) }}</span>
+                            </button>
+                            @foreach ($categoriesInService as $cat)
+                                <button type="button" data-cat="{{ $cat }}">
+                                    {!! $catIcons[$cat] ?? '' !!}
+                                    {{ $packageCategories[$cat] ?? ucfirst($cat) }}
+                                    <span class="cat-count">{{ collect($servicePackages)->where('category', $cat)->count() }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+
                     <div class="promo-grid" data-promo-grid>
                     @foreach ($servicePackages as $code => $package)
-                        <div class="promo-card" id="promoCard-{{ $svcCode }}-{{ $code }}" data-code="{{ $code }}">
+                        <div class="promo-card" id="promoCard-{{ $svcCode }}-{{ $code }}" data-code="{{ $code }}" data-category="{{ $package['category'] }}">
                             <div class="promo-media">
                                 <img src="{{ asset('images/'.$package['image']) }}" alt="{{ $package['name'] }}" loading="lazy">
                                 <span class="promo-badge">{{ $package['badge'] }}</span>
@@ -198,7 +507,12 @@
                     @endforeach
                     </div>
 
-                    <div class="promo-pagination" data-promo-pagination hidden></div>
+                    <p class="promo-empty-filter" data-promo-empty hidden>No packages match this filter.</p>
+                    <div class="promo-pagination" data-promo-pagination hidden>
+                        <button type="button" data-page-prev aria-label="Previous page">&lsaquo;</button>
+                        <span class="promo-page-info" data-page-info>1 / 1</span>
+                        <button type="button" data-page-next aria-label="Next page">&rsaquo;</button>
+                    </div>
                 </div>
                 @endforeach
 
@@ -206,6 +520,36 @@
 
         </div>
     </form>
+
+    <!-- Booking Confirmation Modal -->
+    <div class="booking-modal-overlay" id="bookingModalOverlay">
+        <div class="booking-modal">
+            <div class="booking-modal-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;">
+                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                    <path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M3 11h18"></path>
+                </svg>
+            </div>
+            <h3>Confirm Your Booking</h3>
+            <p class="booking-modal-sub">Are you sure you want to book this package?</p>
+
+            <div class="booking-modal-summary">
+                <div class="booking-modal-row">
+                    <span>Package</span>
+                    <b id="confirmPackageText">—</b>
+                </div>
+                <div class="booking-modal-row">
+                    <span>Date &amp; Time</span>
+                    <b id="confirmDateTimeText">—</b>
+                </div>
+            </div>
+
+            <div class="booking-modal-actions">
+                <button type="button" class="btn-cancel" id="bookingModalCancel">Cancel</button>
+                <button type="button" class="btn-confirm" id="bookingModalConfirm">Yes, Book Now</button>
+            </div>
+        </div>
+    </div>
 
 @endsection
 
@@ -341,73 +685,87 @@
         });
     });
 
-    // ---------------- package pagination (prev / numbers / next) ----------------
-    var PROMO_PAGE_SIZE = 2;
+    // ---------------- category filter (replaces prev/next pagination) ----------------
+    // Packages already arrive price-sorted ascending from the controller,
+    // so filtering just shows/hides cards — no re-sorting needed here.
+   function initCategoryFilter(group) {
+    var filterBar  = group.querySelector('[data-cat-filter]');
+    var grid       = group.querySelector('[data-promo-grid]');
+    var emptyMsg   = group.querySelector('[data-promo-empty]');
+    var pagination = group.querySelector('[data-promo-pagination]');
+    var pageInfo   = group.querySelector('[data-page-info]');
+    var prevBtn    = group.querySelector('[data-page-prev]');
+    var nextBtn    = group.querySelector('[data-page-next]');
+    if (!grid) return;
 
-    function initPagination(group) {
-        var grid = group.querySelector('[data-promo-grid]');
-        var pager = group.querySelector('[data-promo-pagination]');
-        if (!grid || !pager) return;
+    var PAGE_SIZE = 4; // 2x2 — humigit-kumulang katapat ng height ng calendar
+    var cards = Array.prototype.slice.call(grid.children);
+    var matched = cards;
+    var currentPage = 1;
 
-        var cards = Array.prototype.slice.call(grid.children);
-        var totalPages = Math.max(1, Math.ceil(cards.length / PROMO_PAGE_SIZE));
-        var page = 1;
+    function renderPage() {
+        var totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
 
-        function render() {
-            cards.forEach(function (card, i) {
-                var cardPage = Math.floor(i / PROMO_PAGE_SIZE) + 1;
-                card.style.display = (cardPage === page) ? '' : 'none';
-            });
+        var start = (currentPage - 1) * PAGE_SIZE;
+        var end = start + PAGE_SIZE;
 
-            pager.innerHTML = '';
-            if (totalPages <= 1) {
-                pager.hidden = true;
-                return;
-            }
-            pager.hidden = false;
+        cards.forEach(function (card) { card.style.display = 'none'; });
+        matched.slice(start, end).forEach(function (card) { card.style.display = ''; });
 
-            var prev = document.createElement('button');
-            prev.type = 'button';
-            prev.className = 'pg-btn pg-prev';
-            prev.innerHTML = '&lsaquo;';
-            prev.disabled = (page === 1);
-            prev.addEventListener('click', function () {
-                if (page > 1) { page--; render(); scrollGridIntoView(); }
-            });
-            pager.appendChild(prev);
+        if (emptyMsg) emptyMsg.hidden = matched.length > 0;
 
-            for (var p = 1; p <= totalPages; p++) {
-                (function (p) {
-                    var b = document.createElement('button');
-                    b.type = 'button';
-                    b.className = 'pg-btn pg-num' + (p === page ? ' active' : '');
-                    b.textContent = p;
-                    b.addEventListener('click', function () {
-                        page = p; render(); scrollGridIntoView();
-                    });
-                    pager.appendChild(b);
-                })(p);
-            }
-
-            var next = document.createElement('button');
-            next.type = 'button';
-            next.className = 'pg-btn pg-next';
-            next.innerHTML = '&rsaquo;';
-            next.disabled = (page === totalPages);
-            next.addEventListener('click', function () {
-                if (page < totalPages) { page++; render(); scrollGridIntoView(); }
-            });
-            pager.appendChild(next);
+        if (pagination) {
+            pagination.hidden = matched.length <= PAGE_SIZE;
+            if (pageInfo) pageInfo.textContent = currentPage + ' / ' + totalPages;
+            if (prevBtn) prevBtn.disabled = currentPage <= 1;
+            if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
         }
-
-        function scrollGridIntoView() {
-            grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        render();
     }
 
-    document.querySelectorAll('.service-packages').forEach(initPagination);
+    function applyFilter(cat) {
+        matched = cards.filter(function (card) {
+            return cat === 'all' || card.dataset.category === cat;
+        });
+        currentPage = 1;
+        renderPage();
+    }
+
+    if (filterBar) {
+        filterBar.querySelectorAll('button').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                filterBar.querySelectorAll('button').forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                });
+                applyFilter(btn.dataset.cat);
+            });
+        });
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+            if (currentPage > 1) {
+                currentPage--;
+                renderPage();
+                grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+    }
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+            var totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderPage();
+                grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+    }
+
+    applyFilter('all');
+}
+
+    document.querySelectorAll('.service-packages').forEach(initCategoryFilter);
 })();
 </script>
 <script>
@@ -664,49 +1022,82 @@
 })();
 </script>
 <script>
-// ── Loading state on submit ──
+// ── Confirmation modal + loading state on submit ──
 (function () {
     var form = document.getElementById('bookingForm');
     var submitBtn = document.getElementById('bookingSubmitBtn');
-    if (!form || !submitBtn) return;
+    var overlay = document.getElementById('bookingModalOverlay');
+    var confirmBtn = document.getElementById('bookingModalConfirm');
+    var cancelBtn = document.getElementById('bookingModalCancel');
+    var confirmPackageText = document.getElementById('confirmPackageText');
+    var confirmDateTimeText = document.getElementById('confirmDateTimeText');
+    if (!form || !submitBtn || !overlay) return;
 
     var originalLabel = submitBtn.textContent;
+    var isConfirmed = false;
+
+    function openModal() {
+        var pkgSummary = document.getElementById('pkgSummary');
+        var dateBar = document.getElementById('dateTimeLabel');
+        confirmPackageText.textContent = pkgSummary ? pkgSummary.textContent.trim() : '—';
+        confirmDateTimeText.textContent = dateBar ? dateBar.textContent.trim() : '—';
+        overlay.classList.add('active');
+    }
+
+    function closeModal() {
+        overlay.classList.remove('active');
+    }
 
     form.addEventListener('submit', function (e) {
-        if (submitBtn.disabled) {
-            // already submitting — block accidental double-click re-fire
-            e.preventDefault();
+        // Pangalawang beses na — kumpirmado na, papayagan nating tuluyan
+        if (isConfirmed) {
+            if (submitBtn.disabled) {
+                e.preventDefault();
+                return;
+            }
+            submitBtn.disabled = true;
+            submitBtn.classList.add('is-loading');
+            submitBtn.innerHTML = '<span class="btn-spinner"></span> Booking...';
+
+            setTimeout(function () {
+                if (submitBtn.disabled) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('is-loading');
+                    submitBtn.textContent = originalLabel;
+                }
+            }, 15000);
             return;
         }
+
+        // Unang beses — i-validate muna, tapos ipakita ang modal sa halip na direktang mag-submit
+        e.preventDefault();
 
         var visitDate = document.getElementById('visitDateInput').value;
         var visitTime = document.getElementById('visitTimeInput').value;
         var pkg = document.getElementById('packageInput').value;
         var tier = document.getElementById('tierInput').value;
 
-        // Hidden `required` inputs don't trigger the browser's native
-        // validation UI, so guard here instead of letting an empty
-        // booking hit the server.
         if (!visitDate || !visitTime || !pkg || !tier) {
-            e.preventDefault();
             alert('Please pick a date, time, and package before booking.');
             return;
         }
 
-        submitBtn.disabled = true;
-        submitBtn.classList.add('is-loading');
-        submitBtn.innerHTML = '<span class="btn-spinner"></span> Booking...';
+        openModal();
+    });
 
-        // Safety net: if something goes wrong client-side and the page
-        // never navigates away, re-enable after a timeout instead of
-        // leaving the button stuck forever.
-        setTimeout(function () {
-            if (submitBtn.disabled) {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove('is-loading');
-                submitBtn.textContent = originalLabel;
-            }
-        }, 15000);
+    cancelBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeModal();
+    });
+
+    confirmBtn.addEventListener('click', function () {
+        isConfirmed = true;
+        closeModal();
+        if (form.requestSubmit) {
+            form.requestSubmit(submitBtn);
+        } else {
+            form.submit();
+        }
     });
 })();
 </script>

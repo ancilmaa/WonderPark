@@ -356,7 +356,8 @@
         /* ===== MODALS (New / Edit Reservation) ===== */
         #reservationOverlay,
         #editReservationOverlay,
-        #confirmOverlay {
+        #confirmOverlay,
+        #receiptOverlay {
             display: none;
             position: fixed;
             inset: 0;
@@ -372,7 +373,8 @@
 
         #reservationOverlay.active,
         #editReservationOverlay.active,
-        #confirmOverlay.active {
+        #confirmOverlay.active,
+        #receiptOverlay.active {
             display: flex;
         }
 
@@ -953,7 +955,12 @@
                                         })">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
-
+                        @if ($booking->payment_method === 'qrph' && $booking->receipt_path)
+                                                    <button type="button" class="btn-icon-edit" title="View receipt"
+                                                        onclick="openReceiptModal('{{ asset('storage/' . $booking->receipt_path) }}')">
+                                                        <i class="fa-solid fa-receipt"></i>
+                                                    </button>
+                                                @endif
                                     <form action="{{ route('reservations.destroy', $booking) }}" method="POST"
                                         class="delete-form">
                                         @csrf
@@ -1103,7 +1110,23 @@
             </div>
         </div>
     </div>
-
+<!-- VIEW RECEIPT MODAL -->
+    <div id="receiptOverlay" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle" style="max-width:480px;">
+            <div class="modal-head">
+                <div>
+                    <div class="eyebrow">Payment Proof</div>
+                    <h3 id="receiptModalTitle">Payment Receipt</h3>
+                </div>
+                <button type="button" class="modal-close" id="closeReceiptModal" aria-label="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <img id="receiptImage" src="" alt="Payment receipt" style="max-width:100%;border-radius:12px;">
+            </div>
+        </div>
+    </div>
     <!-- TOAST STACK -->
     <div id="toastStack" aria-live="polite"></div>
 
@@ -1190,6 +1213,29 @@
                 openReservationModal();
             @endif
         @endif
+        // ── View Receipt modal ──
+        const receiptOverlay = document.getElementById('receiptOverlay');
+        const receiptImage = document.getElementById('receiptImage');
+        const closeReceiptModalBtn = document.getElementById('closeReceiptModal');
+
+        function openReceiptModal(url) {
+            receiptImage.src = url;
+            receiptOverlay.classList.add('active');
+            receiptOverlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeReceiptModal() {
+            receiptOverlay.classList.remove('active');
+            receiptOverlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            receiptImage.src = '';
+        }
+
+        closeReceiptModalBtn?.addEventListener('click', closeReceiptModal);
+        receiptOverlay?.addEventListener('click', (e) => {
+            if (e.target === receiptOverlay) closeReceiptModal();
+        });
 
         // ── Custom delete confirmation modal ──
         const confirmOverlay = document.getElementById('confirmOverlay');
@@ -1234,6 +1280,7 @@
                 if (confirmOverlay.classList.contains('active')) closeConfirmModal();
                 if (editReservationOverlay.classList.contains('active')) closeEditModal();
                 if (reservationOverlay.classList.contains('active')) closeReservationModal();
+                if (receiptOverlay.classList.contains('active')) closeReceiptModal();
             }
         });
 

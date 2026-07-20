@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
+<nav x-data="{ open: false, logoutModal: false }" class="bg-white border-b border-gray-100">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
@@ -43,15 +43,10 @@
                         </x-dropdown-link>
 
                         <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
+                        <button type="button" @click.stop="logoutModal = true; open = false"
+                            class="w-full text-start block px-4 py-2 text-sm leading-5 text-gray-700 hover:bg-gray-100 focus:outline-none transition duration-150 ease-in-out">
+                            {{ __('Log Out') }}
+                        </button>
                     </x-slot>
                 </x-dropdown>
             </div>
@@ -93,14 +88,34 @@
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
+                <button type="button" @click.stop="logoutModal = true"
+                    class="w-full text-start block ps-3 pe-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 focus:outline-none transition duration-150 ease-in-out">
+                    {{ __('Log Out') }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div x-show="logoutModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="fixed inset-0 bg-black/50" @click="logoutModal = false"></div>
+
+        <div class="relative bg-white rounded-lg shadow-xl w-full max-w-sm mx-4 p-6" @click.stop>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Confirm Logout</h3>
+            <p class="text-sm text-gray-500 mb-6">Sigurado ka bang gusto mong mag-logout?</p>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" @click="logoutModal = false"
+                    class="px-4 py-2 text-sm font-medium text-gray-600 bg-gray-100 rounded-md hover:bg-gray-200">
+                    Cancel
+                </button>
+
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                        onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
+                    <button type="submit"
+                        class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700">
+                        Yes, Logout
+                    </button>
                 </form>
             </div>
         </div>

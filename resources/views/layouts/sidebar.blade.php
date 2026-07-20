@@ -340,6 +340,97 @@
         .sidebar-logout:hover i {
             color: var(--pink);
         }
+        .logout-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 21, 35, .55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.logout-modal-overlay.active {
+    display: flex;
+}
+
+.logout-modal {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px 28px;
+    width: 90%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: var(--shadow-md);
+    animation: modalPop .18s ease;
+}
+
+@keyframes modalPop {
+    from { transform: scale(.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.logout-modal-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: var(--pink-light);
+    color: var(--pink-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.logout-modal h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+}
+
+.logout-modal p {
+    font-size: .88rem;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+}
+
+.logout-modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.logout-modal-actions button,
+.logout-modal-actions a {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: .86rem;
+    cursor: pointer;
+    border: none;
+    display: inline-block;
+}
+
+.btn-cancel {
+    background: var(--pink-pale);
+    color: var(--ink-soft);
+}
+
+.btn-cancel:hover {
+    background: var(--line);
+}
+
+.btn-confirm-logout {
+    background: var(--pink);
+    color: #fff;
+}
+
+.btn-confirm-logout:hover {
+    background: var(--pink-dark);
+}
 
         .content-body {
             padding: clamp(20px, 3vw, 40px);
@@ -531,9 +622,9 @@
                         <div class="role">{{ session('role') }}</div>
                     </div>
                 </div>
-                <a href="/logout" class="sidebar-logout">
+                <button type="button" class="sidebar-logout" onclick="openLogoutModal()" style="width:100%; background:none; border:none; cursor:pointer; text-align:left; font-family:inherit;">
                     <i class="fas fa-sign-out-alt"></i> Log out
-                </a>
+                </button>
             </div>
         </aside>
 
@@ -544,6 +635,20 @@
         </div>
 
     </div>
+    <!-- Logout Confirmation Modal -->
+<div class="logout-modal-overlay" id="logoutModalOverlay">
+    <div class="logout-modal">
+        <div class="logout-modal-icon">
+            <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <h3>Confirm Logout</h3>
+        <p>Are you sure you want to logout?</p>
+        <div class="logout-modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+            <a href="/logout" class="btn-confirm-logout">Yes, Logout</a>
+        </div>
+    </div>
+</div>
 
     <script>
         // Mobile hamburger open/close
@@ -601,6 +706,18 @@
             wireGroup('peopleSubmenuToggle', 'peopleSubmenu');
             wireGroup('manpowerSubmenuToggle', 'manpowerSubmenu');
         })();
+        function openLogoutModal() {
+    document.getElementById('logoutModalOverlay').classList.add('active');
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModalOverlay').classList.remove('active');
+        }
+
+        // Optional: close modal pag nag-click sa labas
+        document.getElementById('logoutModalOverlay')?.addEventListener('click', function(e) {
+            if (e.target === this) closeLogoutModal();
+        });
     </script>
 
     {{-- Page-specific scripts --}}

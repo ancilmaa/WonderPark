@@ -43,26 +43,33 @@ class BookingController extends Controller
      *
      * Each package has several pax "tiers" with a total price — the
      * customer picks a service, then a package, then a tier (pax count).
+     *
+     * 'category' groups packages for the filter tabs on the booking page:
+     *   'solo'     — single-guest / walk-in / per-head ticket pricing
+     *   'bundle'   — group promo bundles (buy X get 1 free, etc.)
+     *   'packages' — full party packages (exclusive/non-exclusive use)
      */
     protected array $packages = [
         'dino_adventure' => [
             'non_exclusive' => [
-                'name'  => 'Non-Exclusive — Shared Play Area',
-                'desc'  => 'Shared softplay & party area · 1-hr Dino mascot appearance included',
-                'image' => 'dino_1.jpg',
-                'badge' => 'Most affordable',
-                'tiers' => [
+                'name'     => 'Non-Exclusive — Shared Play Area',
+                'desc'     => 'Shared softplay & party area · 1-hr Dino mascot appearance included',
+                'image'    => 'dino_1.jpg',
+                'badge'    => 'Most affordable',
+                'category' => 'packages',
+                'tiers'    => [
                     10 => 15000,
                     20 => 28000,
                     30 => 39000,
                 ],
             ],
             'exclusive_weekdays' => [
-                'name'  => 'Exclusive — Private Party (Mon–Fri)',
-                'desc'  => 'Private use of the whole play area, weekdays only · 1-hr Dino mascot appearance',
-                'image' => 'dino-venue.jpg',
-                'badge' => 'Weekdays only',
-                'tiers' => [
+                'name'     => 'Exclusive — Private Party (Mon–Fri)',
+                'desc'     => 'Private use of the whole play area, weekdays only · 1-hr Dino mascot appearance',
+                'image'    => 'dino-venue.jpg',
+                'badge'    => 'Weekdays only',
+                'category' => 'packages',
+                'tiers'    => [
                     40 => 62000,
                     50 => 75000,
                     60 => 88000,
@@ -71,11 +78,12 @@ class BookingController extends Controller
                 ],
             ],
             'exclusive_weekends' => [
-                'name'  => 'Exclusive — Private Party (Sat, Sun & Holidays)',
-                'desc'  => 'Private use of the whole play area, weekends & holidays · 1-hr Dino mascot appearance',
-                'image' => 'dino-venue.jpg',
-                'badge' => 'Weekends & holidays',
-                'tiers' => [
+                'name'     => 'Exclusive — Private Party (Sat, Sun & Holidays)',
+                'desc'     => 'Private use of the whole play area, weekends & holidays · 1-hr Dino mascot appearance',
+                'image'    => 'dino-venue.jpg',
+                'badge'    => 'Weekends & holidays',
+                'category' => 'packages',
+                'tiers'    => [
                     40 => 67000,
                     50 => 80000,
                     60 => 93000,
@@ -86,11 +94,12 @@ class BookingController extends Controller
 
             // --- Walk-in promo pricing, from the counter price list ---
             'walkin_1hour' => [
-                'name'  => 'Walk-in — 1 Hour Play Pass',
-                'desc'  => '1 hour of softplay access per guest (walk-in promo rate)',
-                'image' => 'dino_1.jpg',
-                'badge' => 'Walk-in promo',
-                'tiers' => [
+                'name'     => 'Walk-in — 1 Hour Play Pass',
+                'desc'     => '1 hour of softplay access per guest (walk-in promo rate)',
+                'image'    => 'dino_1.jpg',
+                'badge'    => 'Walk-in promo',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 299,
                     2  => 598,
                     3  => 897,
@@ -104,11 +113,12 @@ class BookingController extends Controller
                 ],
             ],
             'walkin_2hour' => [
-                'name'  => 'Walk-in — 2 Hour Play Pass',
-                'desc'  => '2 hours of softplay access per guest (walk-in promo rate)',
-                'image' => 'dino_1.jpg',
-                'badge' => 'Walk-in promo',
-                'tiers' => [
+                'name'     => 'Walk-in — 2 Hour Play Pass',
+                'desc'     => '2 hours of softplay access per guest (walk-in promo rate)',
+                'image'    => 'dino_1.jpg',
+                'badge'    => 'Walk-in promo',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 399,
                     2  => 798,
                     3  => 1197,
@@ -122,11 +132,12 @@ class BookingController extends Controller
                 ],
             ],
             'walkin_allday' => [
-                'name'  => 'Walk-in — All Day Play Pass',
-                'desc'  => 'Unlimited-time softplay access per guest for the day (walk-in promo rate)',
-                'image' => 'dino_1.jpg',
-                'badge' => 'Walk-in promo',
-                'tiers' => [
+                'name'     => 'Walk-in — All Day Play Pass',
+                'desc'     => 'Unlimited-time softplay access per guest for the day (walk-in promo rate)',
+                'image'    => 'dino_1.jpg',
+                'badge'    => 'Walk-in promo',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 599,
                     2  => 1198,
                     3  => 1797,
@@ -143,11 +154,12 @@ class BookingController extends Controller
 
         'rollerfever' => [
             'weekday' => [
-                'name'  => 'Weekday Rates',
-                'desc'  => 'Skate rink party packages by number of guests (Mon–Fri)',
-                'image' => 'roller-fever.jpg',
-                'badge' => 'Weekdays',
-                'tiers' => [
+                'name'     => 'Weekday Rates',
+                'desc'     => 'Skate rink party packages by number of guests (Mon–Fri)',
+                'image'    => 'roller-fever.jpg',
+                'badge'    => 'Weekdays',
+                'category' => 'packages',
+                'tiers'    => [
                     10 => 11994,
                     15 => 16200,
                     20 => 20400,
@@ -159,11 +171,12 @@ class BookingController extends Controller
                 ],
             ],
             'weekend' => [
-                'name'  => 'Weekend Rates',
-                'desc'  => 'Skate rink party packages by number of guests (Sat–Sun)',
-                'image' => 'roller-skates.jpg',
-                'badge' => 'Weekends',
-                'tiers' => [
+                'name'     => 'Weekend Rates',
+                'desc'     => 'Skate rink party packages by number of guests (Sat–Sun)',
+                'image'    => 'roller-skates.jpg',
+                'badge'    => 'Weekends',
+                'category' => 'packages',
+                'tiers'    => [
                     10 => 15600,
                     15 => 22500,
                     20 => 28800,
@@ -177,11 +190,12 @@ class BookingController extends Controller
 
             // --- Walk-in promo pricing, from the counter price list ---
             'walkin_1hour' => [
-                'name'  => 'Walk-in — 1 Hour Skate Pass',
-                'desc'  => '1 hour of skating per guest (walk-in promo rate)',
-                'image' => 'roller-fever.jpg',
-                'badge' => 'Walk-in promo',
-                'tiers' => [
+                'name'     => 'Walk-in — 1 Hour Skate Pass',
+                'desc'     => '1 hour of skating per guest (walk-in promo rate)',
+                'image'    => 'roller-fever.jpg',
+                'badge'    => 'Walk-in promo',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 249,
                     2  => 498,
                     3  => 747,
@@ -195,11 +209,12 @@ class BookingController extends Controller
                 ],
             ],
             'walkin_2hour' => [
-                'name'  => 'Walk-in — 2 Hour Skate Pass',
-                'desc'  => '2 hours of skating per guest (walk-in promo rate)',
-                'image' => 'roller-fever.jpg',
-                'badge' => 'Walk-in promo',
-                'tiers' => [
+                'name'     => 'Walk-in — 2 Hour Skate Pass',
+                'desc'     => '2 hours of skating per guest (walk-in promo rate)',
+                'image'    => 'roller-fever.jpg',
+                'badge'    => 'Walk-in promo',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 399,
                     2  => 798,
                     3  => 1197,
@@ -213,11 +228,12 @@ class BookingController extends Controller
                 ],
             ],
             'walkin_allday' => [
-                'name'  => 'Walk-in — All Day Skate Pass',
-                'desc'  => 'Unlimited-time skating per guest for the day (walk-in promo rate)',
-                'image' => 'roller-fever.jpg',
-                'badge' => 'Walk-in promo',
-                'tiers' => [
+                'name'     => 'Walk-in — All Day Skate Pass',
+                'desc'     => 'Unlimited-time skating per guest for the day (walk-in promo rate)',
+                'image'    => 'roller-fever.jpg',
+                'badge'    => 'Walk-in promo',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 599,
                     2  => 1198,
                     3  => 1797,
@@ -231,20 +247,22 @@ class BookingController extends Controller
                 ],
             ],
             'group_bundle_1hour' => [
-                'name'  => 'Group Bundle — 1 Hour (4+1 Free)',
-                'desc'  => 'Buy 4 guest passes, get 1 free — good for barkada or family groups (1 hour skating)',
-                'image' => 'roller-fever.jpg',
-                'badge' => 'Group promo',
-                'tiers' => [
+                'name'     => 'Group Bundle — 1 Hour (4+1 Free)',
+                'desc'     => 'Buy 4 guest passes, get 1 free — good for barkada or family groups (1 hour skating)',
+                'image'    => 'roller-fever.jpg',
+                'badge'    => 'Group promo',
+                'category' => 'bundle',
+                'tiers'    => [
                     5 => 996,
                 ],
             ],
             'group_bundle_2hour' => [
-                'name'  => 'Group Bundle — 2 Hours (4+1 Free)',
-                'desc'  => 'Buy 4 guest passes, get 1 free — good for barkada or family groups (2 hours skating)',
-                'image' => 'roller-fever.jpg',
-                'badge' => 'Group promo',
-                'tiers' => [
+                'name'     => 'Group Bundle — 2 Hours (4+1 Free)',
+                'desc'     => 'Buy 4 guest passes, get 1 free — good for barkada or family groups (2 hours skating)',
+                'image'    => 'roller-fever.jpg',
+                'badge'    => 'Group promo',
+                'category' => 'bundle',
+                'tiers'    => [
                     5 => 1596,
                 ],
             ],
@@ -256,11 +274,12 @@ class BookingController extends Controller
         // "Try Every Ride" promo pass.
         'field_of_rides' => [
             'try_every_ride' => [
-                'name'  => 'Try Every Ride — All Access Pass',
-                'desc'  => 'One ride each on every attraction listed on the price board (Tiger Train, Mini Carousel, Star Speed, Little Chicken, Boat Pool, Carousel, Flying Chair, Mini Ferris Wheel, Samba Baloon, Crazy Plane, Vikings, Go-Kart)',
-                'image' => 'field-of-rides.jpg',
-                'badge' => 'Best value',
-                'tiers' => [
+                'name'     => 'Try Every Ride — All Access Pass',
+                'desc'     => 'One ride each on every attraction listed on the price board (Tiger Train, Mini Carousel, Star Speed, Little Chicken, Boat Pool, Carousel, Flying Chair, Mini Ferris Wheel, Samba Baloon, Crazy Plane, Vikings, Go-Kart)',
+                'image'    => 'field-of-rides.jpg',
+                'badge'    => 'Best value',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 600,
                     2  => 1200,
                     3  => 1800,
@@ -274,11 +293,12 @@ class BookingController extends Controller
                 ],
             ],
             'rides_60' => [
-                'name'  => 'Rides — ₱60 Per Head',
-                'desc'  => 'Tiger Train, Mini Carousel, Star Speed, Little Chicken, Boat Pool, Carousel, Flying Chair, Mini Ferris Wheel, Samba Baloon, Crazy Plane',
-                'image' => 'field-of-rides.jpg',
-                'badge' => 'Per ride',
-                'tiers' => [
+                'name'     => 'Rides — ₱60 Per Head',
+                'desc'     => 'Tiger Train, Mini Carousel, Star Speed, Little Chicken, Boat Pool, Carousel, Flying Chair, Mini Ferris Wheel, Samba Baloon, Crazy Plane',
+                'image'    => 'field-of-rides.jpg',
+                'badge'    => 'Per ride',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 60,
                     2  => 120,
                     3  => 180,
@@ -292,11 +312,12 @@ class BookingController extends Controller
                 ],
             ],
             'rides_120' => [
-                'name'  => 'Rides — ₱120 Per Head',
-                'desc'  => 'Vikings, Go-Kart',
-                'image' => 'field-of-rides.jpg',
-                'badge' => 'Per ride',
-                'tiers' => [
+                'name'     => 'Rides — ₱120 Per Head',
+                'desc'     => 'Vikings, Go-Kart',
+                'image'    => 'field-of-rides.jpg',
+                'badge'    => 'Per ride',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 120,
                     2  => 240,
                     3  => 360,
@@ -310,11 +331,12 @@ class BookingController extends Controller
                 ],
             ],
             'rides_150' => [
-                'name'  => 'Rides — ₱150 Per Head',
-                'desc'  => 'Inflatable Playground (30 mins), Mini Trampoline (30 mins), Rev & Roll (per car), Happy Cars (per ride), Jurassic Adventure (per ride)',
-                'image' => 'field-of-rides.jpg',
-                'badge' => 'Per ride',
-                'tiers' => [
+                'name'     => 'Rides — ₱150 Per Head',
+                'desc'     => 'Inflatable Playground (30 mins), Mini Trampoline (30 mins), Rev & Roll (per car), Happy Cars (per ride), Jurassic Adventure (per ride)',
+                'image'    => 'field-of-rides.jpg',
+                'badge'    => 'Per ride',
+                'category' => 'solo',
+                'tiers'    => [
                     1  => 150,
                     2  => 300,
                     3  => 450,
@@ -383,6 +405,15 @@ class BookingController extends Controller
     ];
 
     /**
+     * Human-readable labels for the filter tabs on the booking page.
+     */
+    protected array $packageCategories = [
+        'solo'     => 'Solo',
+        'bundle'   => 'Bundle',
+        'packages' => 'Packages',
+    ];
+
+    /**
      * Show the booking form (date + package selection).
      *
      * GET /user/booking
@@ -391,11 +422,31 @@ class BookingController extends Controller
     {
         $dates = $this->upcomingDates();
         $services = $this->services;
-        $packages = $this->packages;
+        $packages = $this->sortedPackages();
         $inclusions = $this->inclusions;
         $addons = $this->addons;
+        $packageCategories = $this->packageCategories;
 
-        return view('user.booking', compact('dates', 'services', 'packages', 'inclusions', 'addons'));
+        return view('user.booking', compact('dates', 'services', 'packages', 'inclusions', 'addons', 'packageCategories'));
+    }
+
+    /**
+     * Return $this->packages with each service's package list sorted
+     * ascending by starting price (lowest tier price first), so the
+     * cheapest option in every category always shows up first.
+     */
+    protected function sortedPackages(): array
+    {
+        $sorted = $this->packages;
+
+        foreach ($sorted as $svcCode => $servicePackages) {
+            uasort($servicePackages, function ($a, $b) {
+                return min($a['tiers']) <=> min($b['tiers']);
+            });
+            $sorted[$svcCode] = $servicePackages;
+        }
+
+        return $sorted;
     }
 
     /**
@@ -469,8 +520,8 @@ class BookingController extends Controller
         $bookings = Booking::where('user_id', session('user_id'))
             ->where('status', '!=', 'cancelled')
             ->orderByDesc('visit_date')
-            ->get()
-            ->map(fn ($booking) => $this->formatBooking($booking));
+            ->paginate(10)
+            ->through(fn ($booking) => $this->formatBooking($booking));
 
         return view('user.bookings', compact('bookings'));
     }
@@ -505,18 +556,30 @@ class BookingController extends Controller
 
         $validated = $request->validate([
             'payment_method' => ['required', 'string', 'in:qrph,cash'],
+            'receipt'        => ['required_if:payment_method,qrph', 'nullable', 'image', 'max:5120'],
         ]);
 
         $bookingModel = Booking::where('user_id', session('user_id'))->find($booking);
 
         abort_if(!$bookingModel, 404);
 
-        $bookingModel->update([
+        $updateData = [
             'payment_method' => $validated['payment_method'],
             'status' => $validated['payment_method'] === 'qrph'
                 ? 'awaiting_verification'
                 : 'pending_payment', // stays pending until paid on-site
-        ]);
+        ];
+
+        if ($validated['payment_method'] === 'qrph' && $request->hasFile('receipt')) {
+            // Delete old receipt if re-uploading
+            if ($bookingModel->receipt_path) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($bookingModel->receipt_path);
+            }
+
+            $updateData['receipt_path'] = $request->file('receipt')->store('receipts', 'public');
+        }
+
+        $bookingModel->update($updateData);
 
         $message = $validated['payment_method'] === 'qrph'
             ? 'Thanks! We are verifying your QR Ph payment. Please sign the waiver to finish your booking.'

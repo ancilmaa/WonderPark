@@ -7,64 +7,11 @@
 
 @section('title', 'Account')
 @section('page-title', 'Account')
-@section('page-subtitle', 'Manage your REKS account')
+@section('page-subtitle', 'Manage your WonderPark account')
 
 @section('body-class', 'page-uniform')
 
 @section('content')
-
-    {{-- Apply saved theme ASAP to avoid a light-mode flash on load --}}
-    <script>
-        (function () {
-            var saved = localStorage.getItem('reks_theme');
-            if (saved === 'dark') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        })();
-    </script>
-
-    {{-- Dark mode variable overrides — adjust hex values to match your palette --}}
-    <style>
-        [data-theme="dark"] {
-            --bg: #14121c;
-            --card-bg: #1d1a29;
-            --text: #f2f0f7;
-            --muted: #9994ac;
-            --border: rgba(255,255,255,0.08);
-            --teal: #2fd6c2;
-            --teal-pale: rgba(47,214,194,0.12);
-        }
-        [data-theme="dark"] body,
-        [data-theme="dark"] .u-card,
-        [data-theme="dark"] .u-profile-card {
-            background: var(--card-bg);
-            color: var(--text);
-        }
-        [data-theme="dark"] .u-input {
-            background: var(--bg);
-            color: var(--text);
-            border-color: var(--border);
-        }
-        .theme-toggle {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: 1px solid rgba(0,0,0,0.1);
-            background: transparent;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-        [data-theme="dark"] .theme-toggle {
-            border-color: rgba(255,255,255,0.15);
-            color: #f2f0f7;
-        }
-        .theme-toggle .icon-moon { display: none; }
-        [data-theme="dark"] .theme-toggle .icon-sun { display: none; }
-        [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
-    </style>
 
     @php
         $avatarChoices = [
@@ -79,13 +26,6 @@
         $hasPhoto = !empty($user->avatar_path);
         $avatarVersion = optional($user->updated_at)->timestamp ?? time();
     @endphp
-
-    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
-        <button type="button" class="theme-toggle" id="themeToggleBtn" title="Toggle dark mode">
-            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-        </button>
-    </div>
 
     <div class="u-grid-2">
     <div class="u-profile-card">
@@ -194,19 +134,6 @@
         reader.readAsDataURL(file);
     });
 
-    // Dark mode toggle
-    (function () {
-        var btn = document.getElementById('themeToggleBtn');
-        btn.addEventListener('click', function () {
-            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            if (isDark) {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('reks_theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('reks_theme', 'dark');
-            }
-        });
-    })();
+   
 </script>
 @endpush
